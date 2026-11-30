@@ -38,7 +38,7 @@ export default function Header() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.9, ease, delay: 0.2 }}
         className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-500 ease-site ${
-          scrolled ? 'border-b border-line bg-coal/85 backdrop-blur-md' : 'border-b border-transparent'
+          scrolled ? 'border-b border-line bg-coal/95 md:bg-coal/85 md:backdrop-blur-md' : 'border-b border-transparent'
         }`}
       >
         <div className={`shell flex items-center justify-between gap-8 transition-[height] duration-500 ease-site ${scrolled ? 'h-18' : 'h-22'}`}>

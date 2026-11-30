@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isLite } from '../../utils/device';
 
 // Embers carried on a slow draught. Every 20 seconds a stream of sparks drifts in from the lower left and
 // glides diagonally up and across the site, swaying gently and cooling from gold to ember red, then
@@ -9,7 +10,7 @@ import { useEffect, useRef } from 'react';
 
 const EVERY = 20000; // ms between bursts
 const FIRST = 5500; // first burst lands just after the hero has formed
-const COUNT = 30;
+const COUNT = isLite ? 16 : 30; // fewer embers on phones
 
 // The draught: up and to the right, about 32 degrees above horizontal.
 const ANGLE = (-32 * Math.PI) / 180;
@@ -77,7 +78,7 @@ export default function Sparks({ contained = false }) {
     let h = 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isLite ? 1.5 : 2);
       const box = contained ? canvas.parentElement.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
       w = box.width;
       h = box.height;

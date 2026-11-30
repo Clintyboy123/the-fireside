@@ -129,10 +129,17 @@ export default function MusicPlayer() {
       events.forEach((e) => window.removeEventListener(e, start, true));
       if (audioRef.current?.paused && !musicOff()) play();
     };
-    play().then((ok) => {
-      if (!ok) events.forEach((e) => window.addEventListener(e, start, true));
-    });
-    return () => events.forEach((e) => window.removeEventListener(e, start, true));
+    // Wait for the page (photos, fonts) to finish loading first, so the music never slows the first screen.
+    const attempt = () =>
+      play().then((ok) => {
+        if (!ok) events.forEach((e) => window.addEventListener(e, start, true));
+      });
+    if (document.readyState === 'complete') attempt();
+    else window.addEventListener('load', attempt, { once: true });
+    return () => {
+      window.removeEventListener('load', attempt);
+      events.forEach((e) => window.removeEventListener(e, start, true));
+    };
   }, [play]);
 
   const go = (step) => setIndex((i) => (i + step + tracks.length) % tracks.length);

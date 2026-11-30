@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from 'react';
 import { animate, motion, useInView, useReducedMotion } from 'motion/react';
 import { easyEase } from '../../utils/motion';
+import { isLite } from '../../utils/device';
 
 // Type that condenses out of smoke.
 //  1. Each letter starts as a grey, blurred wisp, a little larger and lower, and drifts up into place
@@ -8,7 +9,8 @@ import { easyEase } from '../../utils/motion';
 //  2. A turbulence filter bends the whole line into wisps and relaxes to nothing as the letters land.
 //  3. A faint ghost of each letter keeps rising and dissolves: the smoke lifting off.
 // Plays once: on `play` (the hero, after the intro) or, with trigger="view", when it scrolls into view.
-// Visitors who ask for reduced motion get a simple fade.
+// Visitors who ask for reduced motion get a simple fade. Phones (isLite) get the same smoke per line instead
+// of per letter: a handful of animated elements rather than dozens, so headings stay smooth on phone hardware.
 
 // Deterministic pseudo-random numbers, so the smoke is the same on every visit (and server/client agree).
 const rand = (i, salt) => {
@@ -16,10 +18,10 @@ const rand = (i, salt) => {
   return x - Math.floor(x);
 };
 
-const DURATION = 1.8;
+const DURATION = 1.1;
 const WISP = 22; // strongest bend of the smoke wisps, in px
 
-export default function SmokeText({ as = 'h1', lines, className = '', delay = 0, step = 0.035, play = true, trigger = 'play', id }) {
+export default function SmokeText({ as = 'h1', lines, className = '', delay = 0, step = 0.025, play = true, trigger = 'play', id }) {
   const Tag = as;
   const reduce = useReducedMotion();
   const filterId = `smoke-${useId().replace(/:/g, '')}`;
@@ -27,7 +29,7 @@ export default function SmokeText({ as = 'h1', lines, className = '', delay = 0,
   const turbulenceRef = useRef(null);
   const headingRef = useRef(null);
   const holdRef = useRef(null);
-  const seen = useInView(holdRef, { once: true, amount: 0.4 });
+  const seen = useInView(holdRef, { once: true, amount: 0.15 });
   const active = trigger === 'view' ? seen : play;
 
   // Split into words (kept together so lines never break mid-word) and letters with their own timing.
@@ -40,7 +42,7 @@ export default function SmokeText({ as = 'h1', lines, className = '', delay = 0,
           return {
             char,
             i,
-            delay: delay + i * step + rand(i, 1) * 0.25,
+            delay: delay + i * step + rand(i, 1) * 0.15,
             x: (rand(i, 2) - 0.5) * 18,
             y: 20 + rand(i, 3) * 22,
             rotate: (rand(i, 4) - 0.5) * 6,
@@ -55,7 +57,7 @@ export default function SmokeText({ as = 'h1', lines, className = '', delay = 0,
 
   // Relax the wisp distortion from strong to none, then drop the filter so the type is pin-sharp.
   useEffect(() => {
-    if (!active || reduce) return undefined;
+    if (!active || reduce || isLite) return undefined;
     const heading = headingRef.current;
     const controls = animate(0, 1, {
       duration: end - delay,
@@ -84,10 +86,28 @@ export default function SmokeText({ as = 'h1', lines, className = '', delay = 0,
     );
   }
 
+  if (isLite) {
+    return (
+      <Tag id={id} className={className}>
+        {lines.map((line, r) => (
+          <motion.span
+            key={line}
+            className="block"
+            initial={{ opacity: 0, y: 22, filter: 'blur(10px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: DURATION, delay: delay + r * 0.15, ease: easyEase }}
+          >
+            {line}
+          </motion.span>
+        ))}
+      </Tag>
+    );
+  }
+
   if (reduce) {
     return (
       <Tag id={id} className={className}>
-        <motion.span className="block" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay }}>
+        <motion.span className="block" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay }}>
           {lines.map((line) => (
             <span key={line} className="block">
               {line}
@@ -132,7 +152,7 @@ export default function SmokeText({ as = 'h1', lines, className = '', delay = 0,
                     className="pointer-events-none absolute inset-0 text-smoke"
                     initial={{ opacity: 0, y: 0, filter: 'blur(4px)', scale: 1 }}
                     animate={active ? { opacity: [0, 0.18, 0], y: -40, filter: 'blur(18px)', scale: 1.25 } : undefined}
-                    transition={{ duration: 1.8, delay: l.delay + DURATION * 0.35, ease: easyEase, times: [0, 0.35, 1] }}
+                    transition={{ duration: DURATION, delay: l.delay + DURATION * 0.35, ease: easyEase, times: [0, 0.35, 1] }}
                   >
                     {l.char}
                   </motion.span>

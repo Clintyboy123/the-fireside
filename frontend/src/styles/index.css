@@ -240,6 +240,18 @@
     text-shadow: 0 0 12px rgb(198 91 50 / 0.6), 0 0 2px rgb(194 54 27 / 0.5);
   }
 
+  /* Phones: the image shadow keeps its look with a normal blend (Multiply forces expensive compositing on
+     phone graphics chips), and the full-screen film grain is dropped (barely visible at phone size). */
+  @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+    .img-shadow {
+      mix-blend-mode: normal;
+      opacity: 0.55;
+    }
+    .grain {
+      display: none;
+    }
+  }
+
   /* Floating icons (social rail, music button): no background, just the gold mark. A tight shadow keeps
      them readable over photos; on hover they turn burnt terracotta with a faint fire glow. */
   .icon-float {

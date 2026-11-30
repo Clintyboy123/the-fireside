@@ -2,13 +2,15 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { burnImages } from '../../utils/burn';
 import { frameIn, settle, inView } from '../../utils/motion';
+import { isLite } from '../../utils/device';
 
 // A framed photo that rises out of the smoke as one piece: the burnt frame and the picture fade, lift and
 // sharpen together, while the photo inside settles from a slight zoom. Optional gentle parallax.
 // `burn` (a number) gives it burnt-paper edges; each number is a different burn pattern.
 // The frame keeps its aspect ratio so nothing jumps while the image loads.
-export default function RevealImage({ src, alt, className = '', imgClassName = '', parallax = 0, sizes, srcSet, loading = 'lazy', width, height, burn }) {
+export default function RevealImage({ src, alt, className = '', imgClassName = '', parallax: parallaxProp = 0, sizes, srcSet, loading = 'lazy', width, height, burn }) {
   const ref = useRef(null);
+  const parallax = isLite ? 0 : parallaxProp; // phones: no parallax inside the burnt mask
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [`-${parallax}%`, `${parallax}%`]);
 

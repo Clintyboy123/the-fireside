@@ -42,7 +42,7 @@ export default function Hero() {
           className="label text-gold"
           initial={{ opacity: 0, y: 12 }}
           animate={ready ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 1.4, ease: easyEase, delay: 0.1 }}
+          transition={{ duration: 0.8, ease: easyEase, delay: 0 }}
         >
           <span className="hidden sm:inline">{site.name} &middot; </span>Overbaakens, Gqeberha
         </motion.p>
@@ -50,20 +50,20 @@ export default function Hero() {
         <SmokeText
           id="hero-title"
           play={ready}
-          delay={0.25}
+          delay={0.1}
           className="mt-6 font-display text-display font-medium tracking-[-0.01em] text-cream"
           lines={['A home away', 'from home.']}
         />
         <SmokeText
           as="p"
           play={ready}
-          delay={0.7}
+          delay={0.4}
           step={0.02}
           className="mx-auto mt-8 max-w-md font-display text-h3 italic text-cream/85 md:mx-0"
           lines={['Just without the dishes.']}
         />
 
-        <motion.div variants={stagger(0.12, 2.3)} initial="hidden" animate={ready ? 'visible' : 'hidden'}>
+        <motion.div variants={stagger(0.1, 1.2)} initial="hidden" animate={ready ? 'visible' : 'hidden'}>
           <motion.div variants={fadeUp} className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center md:justify-start">
             <Button to="/menu" className="w-full sm:w-auto">
               Explore our menu
@@ -80,7 +80,7 @@ export default function Hero() {
         className="label absolute bottom-8 right-gutter hidden items-center gap-4 text-cream/70 transition-colors hover:text-cream md:flex"
         initial={{ opacity: 0 }}
         animate={ready ? { opacity: 1 } : undefined}
-        transition={{ delay: 1.8, duration: 1 }}
+        transition={{ delay: 1.2, duration: 0.7 }}
       >
         Scroll
         <span className="relative block h-12 w-px overflow-hidden bg-cream/20" aria-hidden="true">

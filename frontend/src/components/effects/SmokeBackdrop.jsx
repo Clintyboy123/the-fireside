@@ -1,6 +1,10 @@
 // A slow, smoky haze behind every page: five very soft clouds of warm grey and timber brown that drift,
 // swell and fade on out-of-step loops (18 to 32 seconds): calm, but visibly moving, never quite the same.
-// Pure CSS transforms and opacity: it costs almost nothing while scrolling. Still for reduced motion.
+// Pure CSS transforms and opacity. Still for reduced motion.
+// Phones (isLite): two clouds without the live blur (the radial gradients are already soft) and no wisp
+// texture, which alone needs ~71 MB of graphics memory at a phone's pixel density.
+import { isLite } from '../../utils/device';
+
 const clouds = [
   { className: 'left-[-20%] top-[-10%] size-[70vmax]', color: 'rgba(232,221,203,0.20)', anim: 'animate-[smoke-a_26s_ease-in-out_infinite_alternate]' },
   { className: 'right-[-25%] top-[20%] size-[80vmax]', color: 'rgba(110,82,60,0.55)', anim: 'animate-[smoke-b_32s_ease-in-out_infinite_alternate]' },
@@ -18,14 +22,16 @@ const wisps = `url("data:image/svg+xml,${encodeURIComponent(
 export default function SmokeBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div
-        className="absolute -inset-[25%] opacity-[0.2] will-change-transform motion-reduce:animate-none animate-[smoke-wisp_30s_ease-in-out_infinite_alternate]"
-        style={{ backgroundImage: wisps, backgroundSize: '100% 100%' }}
-      />
-      {clouds.map((c, i) => (
+      {!isLite && (
+        <div
+          className="absolute -inset-[25%] opacity-[0.2] will-change-transform motion-reduce:animate-none animate-[smoke-wisp_30s_ease-in-out_infinite_alternate]"
+          style={{ backgroundImage: wisps, backgroundSize: '100% 100%' }}
+        />
+      )}
+      {(isLite ? clouds.slice(0, 2) : clouds).map((c, i) => (
         <div
           key={i}
-          className={`absolute rounded-full blur-[64px] will-change-transform motion-reduce:animate-none ${c.className} ${c.anim}`}
+          className={`absolute rounded-full will-change-transform motion-reduce:animate-none ${isLite ? '' : 'blur-[64px]'} ${c.className} ${c.anim}`}
           style={{ background: `radial-gradient(closest-side, ${c.color}, transparent)` }}
         />
       ))}

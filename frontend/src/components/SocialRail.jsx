@@ -21,7 +21,7 @@ export default function SocialRail() {
     <motion.nav
       aria-label="Social media"
       className="fixed bottom-[5.25rem] left-6 z-40 hidden w-12 flex-col items-center gap-3 md:flex"
-      variants={stagger(0.1, 1.2)}
+      variants={stagger(0.08, 0.6)}
       initial="hidden"
       animate="visible"
     >
