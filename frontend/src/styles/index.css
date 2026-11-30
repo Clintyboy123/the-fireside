@@ -243,9 +243,14 @@
   /* Phones: the image shadow keeps its look with a normal blend (Multiply forces expensive compositing on
      phone graphics chips), and the full-screen film grain is dropped (barely visible at phone size). */
   @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+    /* Phones: no blurred Multiply shadows. A 22px blur under every photo, re-painted while the photo animates,
+       cost more than it showed on a dark page. */
     .img-shadow {
+      display: none;
+    }
+    .btn-shadow::before {
       mix-blend-mode: normal;
-      opacity: 0.55;
+      transition: none;
     }
     .grain {
       display: none;

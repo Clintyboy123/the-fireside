@@ -88,13 +88,13 @@ export default function SmokeText({ as = 'h1', lines, className = '', delay = 0,
 
   if (isLite) {
     return (
-      <Tag id={id} className={className}>
+      <Tag id={id} ref={holdRef} className={className}>
         {lines.map((line, r) => (
           <motion.span
             key={line}
             className="block"
-            initial={{ opacity: 0, y: 22, filter: 'blur(10px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            initial={{ opacity: 0, y: 22 }}
+            animate={active ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: DURATION, delay: delay + r * 0.15, ease: easyEase }}
           >
             {line}
